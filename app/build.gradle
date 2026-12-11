@@ -1,0 +1,24 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'pe.escalafon.app'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'pe.escalafon.app'
+        minSdk 24
+        targetSdk 34
+        versionCode (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+        versionName "1." + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
+    }
+    signingConfigs {
+        app {
+            storeFile rootProject.file('keystore/escalafon.jks')
+            storePassword 'escalafon123'
+            keyAlias 'escalafon'
+            keyPassword 'escalafon123'
+        }
+    }
+    buildTypes {
+        release { minifyEnabled false; signingConfig signingConfigs.app }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}

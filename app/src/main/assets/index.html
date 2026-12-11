@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escalafón: práctica de nombramiento docente</title>
+<meta name="claude:search" content="Juego de preguntas para practicar la Prueba Nacional del concurso de nombramiento docente del Perú. Se responden preguntas de tres alternativas con temporizador, puntaje, racha y vidas, y se repasan los errores con explicación. Tiene modos reto rápido, simulacro cronometrado, práctica por tema y repaso. Parecido a un quiz o simulacro de examen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: alegre y alentador, como una profe que anima; claro y sin ruido al responder.
+   IDEA: la escalera de las ocho escalas magisteriales: cada acierto te hace subir de escala.
+   PICTURE: escalera ilustrada de 8 peldaños con una docente que sube; en juego, la tarjeta de pregunta es el centro.
+   COLOUR and TYPE: rojo bandera peruano dominante en franja, papel blanco, tinta casi negra, amarillo tiza para XP; Baloo 2 + Nunito.
+   LAYOUT: una columna de 760px; inicio = escalera + modos; juego = barra de estado, pregunta, alternativas, explicación. */
+:root{color-scheme:light dark;--bg:light-dark(#fffdf8,#16121a);--card:light-dark(#fff,#221c27);--ink:light-dark(#1b1a1f,#f3eef5);--mut:light-dark(#5d5866,#b7aec0);--red:#d91023;--red2:light-dark(#a80c1b,#ff5a68);--yel:#ffc93c;--line:light-dark(#e8e2d8,#3a3140);--ok:light-dark(#0f7a4a,#4fd39a);--bad:light-dark(#b3121f,#ff6b77)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+.top{background:var(--red);color:#fff;padding:18px max(5vw,16px) 0}
+.top .in{max-width:760px;margin:auto;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.top h1{font-size:clamp(28px,6vw,42px)}
+.top p{margin:2px 0 0;opacity:.92;font-size:15px}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.pill{background:rgba(255,255,255,.16);border-radius:99px;padding:6px 12px;font-weight:800;font-size:14px;white-space:nowrap}
+.wrap{max-width:760px;margin:auto;padding:0 max(4vw,14px) 48px}
+.hero{background:var(--red);margin:0 calc(-1*max(4vw,14px));padding:0 max(4vw,14px) 10px}
+.hero svg{display:block;width:100%;height:auto;max-height:280px}
+.lvl{display:flex;justify-content:space-between;color:#fff;font-weight:800;font-size:14px;gap:8px;flex-wrap:wrap}
+.bar{height:10px;background:rgba(255,255,255,.25);border-radius:9px;overflow:hidden;margin:6px 0 4px}
+.bar i{display:block;height:100%;background:var(--yel);border-radius:9px;transition:width .5s}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:22px}
+.mode{all:unset;cursor:pointer;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:4px}
+.mode:hover,.mode:focus-visible{border-color:var(--red)}
+.mode b{font-family:"Baloo 2";font-size:22px;line-height:1.1}
+.mode span{color:var(--mut);font-size:15px}
+.mode[disabled]{opacity:.5;cursor:default}
+.topics{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{all:unset;cursor:pointer;border:2px solid var(--line);border-radius:99px;padding:8px 14px;font-weight:700;font-size:15px;min-height:28px;background:var(--card)}
+.chip:focus-visible,.chip:hover{border-color:var(--red)}
+h2{font-size:26px;margin:28px 0 6px}
+.note{color:var(--mut);font-size:14px}
+.note a{color:var(--red2)}
+.hud{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:16px 0 8px}
+.hud .pill{background:var(--card);border:2px solid var(--line);color:var(--ink)}
+.timer{height:8px;background:var(--line);border-radius:9px;overflow:hidden}
+.timer i{display:block;height:100%;background:var(--red);transition:width 1s linear}
+.q{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,26px);margin-top:12px}
+.tag{display:inline-block;font-size:13px;font-weight:800;color:var(--red2);margin-bottom:6px}
+.pass{background:light-dark(#f7f3ea,#2a2330);border-radius:12px;padding:12px 14px;font-size:15.5px;margin-bottom:12px;white-space:pre-line}
+.stem{font-size:17px;font-weight:700;white-space:pre-line}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{all:unset;cursor:pointer;display:flex;gap:12px;align-items:flex-start;border:2px solid var(--line);border-radius:14px;padding:12px 14px;min-height:24px;background:var(--card)}
+.opt:hover:not([disabled]),.opt:focus-visible{border-color:var(--red)}
+.opt .k{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--line)}
+.opt.ok{border-color:var(--ok);background:light-dark(#e9f8f0,#173327)}.opt.ok .k{background:var(--ok);color:#fff}
+.opt.bad{border-color:var(--bad);background:light-dark(#fdecee,#3a1a20)}.opt.bad .k{background:var(--bad);color:#fff}
+.opt[disabled]{cursor:default}
+.fb{margin-top:14px;border-radius:14px;padding:12px 14px;border-left:6px solid var(--ok);background:light-dark(#f2fbf6,#162a21)}
+.fb.no{border-color:var(--bad);background:light-dark(#fff3f4,#2e1a1e)}
+.fb b{display:block;margin-bottom:4px}
+.fb small{display:block;color:var(--mut);margin-top:6px}
+.btn{all:unset;cursor:pointer;background:var(--red);color:#fff;font-weight:800;border-radius:14px;padding:12px 22px;min-height:20px;text-align:center}
+.btn:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;justify-content:flex-end}
+.res{text-align:center;padding:10px 0}
+.big{font-family:"Baloo 2";font-size:clamp(56px,14vw,96px);line-height:1;color:var(--red2)}
+.brk{display:grid;gap:8px;margin:18px 0;text-align:left}
+.brk div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+.brk .bar{grid-column:1/-1;background:var(--line);margin:0}
+.brk .bar i{background:var(--red)}
+.pop{animation:pop .5s}
+@keyframes pop{40%{transform:scale(1.04)}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}.bar i,.timer i{transition:none}}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div><h1>Escalafón</h1><p>Práctica para la Prueba Nacional de nombramiento docente</p></div>
+  <div class="stats"><span class="pill" id="sXp">0 XP</span><span class="pill" id="sStreak">Mejor racha 0</span></div>
+</div></header>
+
+<main class="wrap">
+<section id="home">
+  <div class="hero">
+    <svg id="stairs" viewBox="0 0 720 260" role="img" aria-label="Escalera de ocho escalas magisteriales"></svg>
+    <div class="lvl"><span id="lvlName">Escala I</span><span id="lvlNext"></span></div>
+    <div class="bar"><i id="lvlBar" style="width:0"></i></div>
+  </div>
+
+  <div class="modes">
+    <button class="mode" data-mode="reto"><b>Reto rápido</b><span>10 preguntas mezcladas, 60 s cada una y 3 vidas. Suma racha para ganar más XP.</span></button>
+    <button class="mode" data-mode="sim"><b>Simulacro</b><span>15 preguntas en proporción de la prueba (1 de habilidades por 2 de conocimientos), 45 min, puntaje sobre 200.</span></button>
+    <button class="mode" data-mode="rep" id="mRep"><b>Repaso de errores</b><span id="repTxt">Aquí vuelven las preguntas que fallaste hasta que las aciertes.</span></button>
+  </div>
+
+  <h2>Practicar por tema</h2>
+  <div class="topics" id="topics"></div>
+
+  <h2>Sobre las preguntas</h2>
+  <p class="note">Todas las preguntas de esta versión son de <b>elaboración propia</b>, no son de pruebas oficiales del MINEDU. Siguen el formato de la prueba (tres alternativas, casos pedagógicos) y se basan en documentos oficiales que se citan en cada explicación: Currículo Nacional de la Educación Básica (RM 281-2016-MINEDU), Marco de Buen Desempeño Docente (RM 0547-2012-ED), Ley 29944 de Reforma Magisterial, Ley 28044 General de Educación, Rúbricas de observación de aula de la Evaluación del Desempeño Docente y Lineamientos de Convivencia Escolar (DS 004-2018-MINEDU).</p>
+  <p class="note">Estructura reportada para el concurso 2026-2027 (RVM 195-2026-MINEDU, según la difusión de la norma): 75 preguntas; Habilidades generales 25 × 2 puntos y Conocimientos pedagógicos, curriculares y disciplinares de la especialidad 50 × 3 puntos; 200 puntos; mínimo 140; 3 h 45 min. Confírmala en <a href="https://evaluaciondocente.perueduca.pe/">evaluaciondocente.perueduca.pe</a>.</p>
+  <div class="row" style="justify-content:flex-start"><button class="btn alt" id="reset">Borrar mi progreso</button><span class="note hide" id="resetQ">¿Seguro? <button class="btn alt" id="resetYes">Sí, borrar</button></span></div>
+</section>
+
+<section id="game" class="hide">
+  <div class="hud"><span class="pill" id="hProg">1/10</span><span class="pill" id="hLives"></span><span class="pill" id="hScore">0 pts</span><span class="pill" id="hTime">60 s</span></div>
+  <div class="timer"><i id="tBar" style="width:100%"></i></div>
+  <article class="q" id="qCard"></article>
+  <div class="row"><button class="btn alt" id="quit">Salir</button><button class="btn hide" id="next">Siguiente</button></div>
+</section>
+
+<section id="result" class="hide"><div class="q res" id="resBox"></div></section>
+</main>
+
+<script>
+{
+const T={cl:"Comprensión lectora",rl:"Razonamiento lógico",caso:"Casos pedagógicos",cneb:"Currículo Nacional (CNEB)",norma:"Normativa y Marco de Buen Desempeño"};
+const HG=["cl","rl"];
+const P1=`En muchas aulas la evaluación todavía se asocia con la nota que aparece al final del bimestre. Sin embargo, cuando la docente revisa a mitad del proceso lo que sus estudiantes ya logran y lo que aún les cuesta, la evaluación se convierte en una herramienta para aprender. Un comentario oportuno sobre un borrador vale más que una calificación entregada cuando ya no hay tiempo para mejorar. Esto no significa eliminar la calificación, sino ubicarla al final de un recorrido en el que el estudiante tuvo oportunidades reales de avanzar.`;
+const P2=`En varias comunidades altoandinas se recuperó una práctica antigua: las qochas, pequeñas lagunas construidas en las partes altas para retener el agua de lluvia. El agua almacenada se filtra lentamente en el suelo y alimenta manantiales que, meses después, abastecen a las chacras de las zonas bajas. Por eso los comuneros dicen que "siembran agua": lo que hacen arriba en época de lluvias se cosecha abajo en época seca. La práctica no reemplaza a la infraestructura moderna, pero muestra que el conocimiento local puede responder a problemas actuales como la escasez hídrica.`;
+const P3=`En una institución educativa se preguntó a 200 estudiantes de secundaria cuántos libros habían leído por su cuenta en el último año. El 30 % respondió ninguno; el 45 %, entre uno y tres; y el resto, cuatro o más. Entre quienes leyeron cuatro o más, la mayoría indicó que eligió los libros por recomendación de un amigo y no por encargo escolar.`;
+const Q=[
+// Comprensión lectora
+{a:"cl",p:P1,s:"¿Cuál es la idea principal del texto?",o:["La calificación debe eliminarse porque no ayuda a aprender.","La evaluación durante el proceso ayuda a aprender y la calificación debe ubicarse al final de ese recorrido.","Los comentarios sobre borradores son más fáciles de hacer que las calificaciones."],c:1,e:"El texto no propone eliminar la nota (lo niega expresamente), sino usar la evaluación en el proceso para que el estudiante mejore y calificar al final.",r:"Elaboración propia."},
+{a:"cl",p:P1,s:"Según el texto, ¿por qué un comentario oportuno sobre un borrador vale más que una calificación tardía?",o:["Porque el estudiante todavía puede usarlo para mejorar.","Porque es más breve y fácil de entender.","Porque las calificaciones suelen ser injustas."],c:0,e:"La clave está en 'cuando ya no hay tiempo para mejorar': el valor del comentario es que llega a tiempo para actuar.",r:"Elaboración propia."},
+{a:"cl",p:P1,s:"¿Cuál es el propósito principal del autor?",o:["Denunciar a los docentes que califican al final del bimestre.","Explicar los pasos para elaborar un registro de notas.","Persuadir de que la evaluación se use como herramienta para aprender."],c:2,e:"El texto contrasta una visión común con otra deseable y argumenta a favor de esta última: es un propósito persuasivo, no de denuncia ni instructivo.",r:"Elaboración propia."},
+{a:"cl",p:P2,s:"En el texto, la expresión 'siembran agua' significa que los comuneros:",o:["riegan sus chacras todos los días durante la época de lluvias.","almacenan agua de lluvia en las alturas para disponer de ella después en las zonas bajas.","plantan árboles que atraen la lluvia a la comunidad."],c:1,e:"El texto lo explica: lo que se hace arriba en época de lluvias 'se cosecha abajo en época seca'. Es una metáfora del almacenamiento y la infiltración.",r:"Elaboración propia."},
+{a:"cl",p:P2,s:"¿Qué afirmación es compatible con el texto?",o:["Las qochas deberían reemplazar a las represas modernas.","Las qochas son una invención reciente de ingenieros.","El conocimiento local puede aportar soluciones a problemas actuales."],c:2,e:"El texto dice que la práctica 'no reemplaza a la infraestructura moderna' y que es 'antigua'; la única compatible es la tercera.",r:"Elaboración propia."},
+{a:"cl",p:P2,s:"¿Cuál es el tema central del texto?",o:["Las qochas como práctica ancestral para enfrentar la escasez de agua.","La migración de los comuneros a las zonas bajas.","Los tipos de cultivo de las comunidades altoandinas."],c:0,e:"Todo el texto describe qué son las qochas, cómo funcionan y su valor ante la escasez hídrica.",r:"Elaboración propia."},
+{a:"cl",p:P3,s:"¿Cuántos estudiantes leyeron cuatro o más libros?",o:["50","60","90"],c:0,e:"30 % + 45 % = 75 %; el resto es 25 %. El 25 % de 200 es 50.",r:"Elaboración propia."},
+{a:"cl",p:P3,s:"¿Qué se puede inferir del texto?",o:["La mayoría de estudiantes no lee ningún libro.","Las recomendaciones entre pares parecen influir en quienes más leen.","Los encargos escolares son la principal razón para leer en esa institución."],c:1,e:"Entre quienes leyeron más, la mayoría eligió por recomendación de un amigo. 'Ninguno' fue 30 %, no la mayoría, y sobre los encargos el texto dice lo contrario.",r:"Elaboración propia."},
+// Razonamiento lógico
+{a:"rl",s:"¿Qué número sigue? 2, 6, 12, 20, 30, …",o:["40","42","44"],c:1,e:"Las diferencias son 4, 6, 8, 10; la siguiente es 12: 30 + 12 = 42.",r:"Elaboración propia."},
+{a:"rl",s:"¿Qué número sigue? 3, 5, 9, 17, 33, …",o:["63","65","66"],c:1,e:"Cada término es el doble del anterior menos 1: 33 × 2 − 1 = 65.",r:"Elaboración propia."},
+{a:"rl",s:"Todos los docentes de la IE San Martín asistieron a la capacitación. Rosa no asistió a la capacitación. Por lo tanto:",o:["Rosa es docente de la IE San Martín.","Rosa no es docente de la IE San Martín.","No se puede saber si Rosa es docente de esa IE."],c:1,e:"Si todos los docentes de la IE asistieron y Rosa no asistió, Rosa no puede ser docente de esa IE.",r:"Elaboración propia."},
+{a:"rl",s:"Si llueve, la actividad se realiza en el aula. La actividad no se realizó en el aula. Entonces:",o:["Llovió.","No llovió.","No se puede determinar."],c:1,e:"Es un modus tollens: si p entonces q; no q; por tanto no p.",r:"Elaboración propia."},
+{a:"rl",s:"Si hoy es miércoles, ¿qué día será dentro de 100 días?",o:["Jueves","Viernes","Sábado"],c:1,e:"100 = 7 × 14 + 2. Dentro de 98 días vuelve a ser miércoles; dos días después es viernes.",r:"Elaboración propia."},
+{a:"rl",s:"¿Cuál es la negación de: 'Todos los estudiantes entregaron la tarea'?",o:["Ningún estudiante entregó la tarea.","Al menos un estudiante no entregó la tarea.","Algunos estudiantes entregaron la tarea."],c:1,e:"La negación de 'todos cumplen' es 'al menos uno no cumple'. 'Ninguno' es una afirmación más fuerte que no equivale a la negación.",r:"Elaboración propia."},
+{a:"rl",s:"En un aula de 40 estudiantes, el 25 % obtuvo AD y el 40 % obtuvo A. ¿Cuántos obtuvieron B o C?",o:["12","14","16"],c:1,e:"AD: 10; A: 16. 40 − 26 = 14.",r:"Elaboración propia."},
+{a:"rl",s:"Las notas de Luis son 14, 16, 12 y x. Si su promedio es 15, ¿cuánto vale x?",o:["17","18","19"],c:1,e:"Suma necesaria: 15 × 4 = 60. 14 + 16 + 12 = 42; x = 18.",r:"Elaboración propia."},
+{a:"rl",s:"Tres docentes corrigen 120 pruebas en 4 horas. A ese mismo ritmo, ¿cuánto tardarán 6 docentes en corregir 180 pruebas?",o:["2 horas","3 horas","4 horas"],c:1,e:"Cada docente corrige 10 pruebas por hora. Seis corrigen 60 por hora: 180 ÷ 60 = 3 horas.",r:"Elaboración propia."},
+{a:"rl",s:"En un aula la razón entre niños y niñas es 3 : 5. Si hay 32 estudiantes, ¿cuántas son niñas?",o:["12","18","20"],c:2,e:"3 + 5 = 8 partes; 32 ÷ 8 = 4 por parte; niñas = 5 × 4 = 20.",r:"Elaboración propia."},
+{a:"rl",s:"Seis docentes se saludan con un apretón de manos, una sola vez cada par. ¿Cuántos saludos hay?",o:["12","15","30"],c:1,e:"Combinaciones de 6 en 2: 6 × 5 ÷ 2 = 15.",r:"Elaboración propia."},
+{a:"rl",s:"Un precio sube 20 % y luego baja 20 %. Respecto del precio inicial, el precio final:",o:["es el mismo.","disminuye 4 %.","aumenta 4 %."],c:1,e:"1,20 × 0,80 = 0,96: queda en 96 % del inicial, es decir, baja 4 %.",r:"Elaboración propia."},
+{a:"rl",s:"Ana es mayor que Beto. Carla es menor que Beto. Dina es mayor que Ana. ¿Quién es el segundo de menor edad?",o:["Ana","Beto","Carla"],c:1,e:"Orden de mayor a menor: Dina, Ana, Beto, Carla. El segundo menor es Beto.",r:"Elaboración propia."},
+// Casos pedagógicos
+{a:"caso",s:"En una sesión de Matemática, Julio escribe 3/4 + 1/2 = 4/6. ¿Qué acción de la docente brinda retroalimentación por descubrimiento o reflexión?",o:["Decirle: 'Está mal, la respuesta es 5/4; corrígelo'.","Preguntarle cómo obtuvo su resultado y pedirle que represente ambas fracciones con tiras de papel para comparar su suma con 4/6.","Felicitarlo por el esfuerzo y pasar al siguiente ejercicio."],c:1,e:"La retroalimentación por descubrimiento guía al estudiante, con preguntas y representaciones, para que él mismo encuentre el error y el modo de corregirlo. Dar la respuesta es retroalimentación elemental o incorrecta según el caso.",r:"Base: Rúbricas de observación de aula, desempeño 3 'Evalúa el progreso de los aprendizajes para retroalimentar' (MINEDU, Evaluación del Desempeño Docente)."},
+{a:"caso",s:"Al revisar el texto de Lucía, el docente le dice: 'Tu introducción presenta bien el tema, pero en el segundo párrafo pasas a otra idea sin un conector y el lector se pierde'. ¿Qué tipo de retroalimentación brinda?",o:["Elemental","Descriptiva","Por descubrimiento o reflexión"],c:1,e:"Describe lo logrado y lo que falta, con información específica para mejorar, pero no guía a la estudiante a descubrirlo por sí misma: es descriptiva.",r:"Base: Rúbricas de observación de aula, desempeño 3 (MINEDU)."},
+{a:"caso",s:"Varios estudiantes creen que los objetos pesados caen más rápido que los livianos. ¿Qué actividad genera mejor un conflicto cognitivo?",o:["Explicarles la ley de la gravedad y pedir que la copien.","Pedirles que predigan qué caerá primero, soltar dos pelotas del mismo tamaño y distinto peso desde la misma altura, y contrastar lo observado con su predicción.","Mostrarles un video y luego tomar una práctica calificada."],c:1,e:"El conflicto cognitivo surge cuando el estudiante contrasta su idea previa con una evidencia que no encaja y necesita reorganizar su comprensión.",r:"Elaboración propia. Base teórica: Piaget (equilibración); CNEB, orientaciones pedagógicas."},
+{a:"caso",s:"Mateo, de 2.º grado de primaria, tiene baja visión. ¿Qué acción responde mejor al enfoque inclusivo o de atención a la diversidad?",o:["Asignarle una actividad distinta y más sencilla que la del grupo.","Ubicarlo cerca de la pizarra, ampliar el tamaño de letra de sus materiales y mantener los mismos propósitos de aprendizaje.","Exonerarlo de las actividades que requieren lectura."],c:1,e:"El enfoque inclusivo busca que todos alcancen los aprendizajes con los apoyos necesarios, sin bajar expectativas ni excluir.",r:"Base: CNEB (RM 281-2016-MINEDU), enfoque inclusivo o de atención a la diversidad."},
+{a:"caso",s:"Durante un trabajo en equipo, dos estudiantes empiezan a discutir con gritos. ¿Qué acción regula positivamente el comportamiento?",o:["Recordarles con calma los acuerdos de convivencia del aula y ayudarlos a dialogar para resolver el desacuerdo.","Sacarlos del aula para que se calmen solos.","Ignorar la situación para no interrumpir la clase."],c:0,e:"Regular positivamente implica usar mecanismos formativos (acuerdos, diálogo, reflexión), no de maltrato ni de exclusión, y no dejar pasar la conducta.",r:"Base: Rúbricas de observación de aula, desempeño 5 'Regula positivamente el comportamiento de los estudiantes' (MINEDU)."},
+{a:"caso",s:"¿Cuál de estas preguntas promueve más el razonamiento y el pensamiento crítico?",o:["¿En qué año se fundó nuestra ciudad?","¿Qué pasaría con la agricultura de nuestra comunidad si las lluvias se retrasan dos meses? ¿Por qué?","¿Entendieron todos la explicación?"],c:1,e:"Las preguntas abiertas que piden predecir, explicar causas y justificar promueven el razonamiento; las de dato puntual o de verificación general no.",r:"Base: Rúbricas de observación de aula, desempeño 2 'Promueve el razonamiento, la creatividad y/o el pensamiento crítico' (MINEDU)."},
+{a:"caso",s:"Al inicio del año, una docente aplica una evaluación diagnóstica. ¿Cuál es su principal propósito?",o:["Obtener la primera nota del registro.","Identificar el nivel de desarrollo de las competencias de sus estudiantes para planificar.","Seleccionar a los estudiantes para formar grupos de alto rendimiento."],c:1,e:"La evaluación diagnóstica recoge información sobre lo que los estudiantes saben y pueden hacer para ajustar la planificación.",r:"Base: CNEB, orientaciones para la evaluación formativa; RVM 094-2020-MINEDU."},
+{a:"caso",s:"Antes de iniciar un proyecto, el docente comparte y explica a sus estudiantes los criterios con los que se valorará su trabajo. ¿Para qué?",o:["Para que sepan qué se espera de ellos y puedan autoevaluarse y mejorar durante el proceso.","Para cumplir con un requisito administrativo.","Para que memoricen los criterios antes del examen."],c:0,e:"Comunicar los criterios es parte de la evaluación formativa: da claridad sobre la meta y permite la autorregulación.",r:"Base: CNEB, evaluación formativa."},
+{a:"caso",s:"En los primeros días de clase, Sofía (4 años) llora y no quiere soltar a su mamá en la puerta del aula. ¿Qué es lo más adecuado?",o:["Pedir a la mamá que se retire rápido para que la niña se acostumbre.","Acoger a Sofía con calma, ofrecerle un vínculo afectivo seguro y acordar con la familia un periodo de adaptación gradual.","Dejarla sola en un rincón hasta que deje de llorar."],c:1,e:"En inicial, el periodo de adaptación se acompaña respetando los tiempos del niño y construyendo un vínculo seguro con la docente y la familia.",r:"Elaboración propia. Base: CNEB, nivel Inicial (desarrollo personal y vínculo afectivo)."},
+{a:"caso",s:"Durante el juego libre en los sectores, ¿cuál es el rol principal de la docente de inicial?",o:["Indicar a cada niño a qué y cómo debe jugar.","Observar, acompañar y respetar el juego de los niños, interviniendo solo cuando es necesario.","Aprovechar ese tiempo para tareas administrativas."],c:1,e:"En el juego libre el niño decide; la docente observa, registra, acompaña y no dirige el juego.",r:"Base: MINEDU, guía 'El juego en la Educación Inicial' / hora del juego libre en los sectores."},
+{a:"caso",s:"En un aula de una comunidad andina, la mayoría de estudiantes tiene el quechua como lengua materna. ¿Qué acción responde al enfoque intercultural?",o:["Prohibir el uso del quechua en el aula para que aprendan castellano más rápido.","Usar y valorar el quechua como recurso de aprendizaje y desarrollar progresivamente el castellano.","Enseñar solo en castellano y dejar el quechua para el hogar."],c:1,e:"El enfoque intercultural y la Educación Intercultural Bilingüe valoran la lengua y cultura de los estudiantes y las usan como base para aprender.",r:"Base: CNEB, enfoque intercultural; Política de Educación Intercultural Bilingüe (MINEDU)."},
+{a:"caso",s:"Al cierre de la sesión, la docente pregunta: '¿Qué aprendimos hoy? ¿Cómo lo aprendimos? ¿Qué nos costó y cómo lo superamos?'. ¿Qué busca promover?",o:["La metacognición.","La memorización.","La disciplina."],c:0,e:"Reflexionar sobre qué y cómo se aprendió, y sobre las dificultades, es metacognición: tomar conciencia del propio proceso de aprendizaje.",r:"Base: CNEB, competencia transversal 'Gestiona su aprendizaje de manera autónoma'."},
+{a:"caso",s:"Pedro no logra resolver solo un problema, pero sí lo consigue cuando la docente le hace preguntas guía y le da una pista. Luego, ella retira poco a poco esa ayuda. Esto se relaciona con:",o:["La zona de desarrollo próximo y el andamiaje.","El condicionamiento operante.","La memoria a corto plazo."],c:0,e:"La ZDP (Vygotsky) es la distancia entre lo que el estudiante logra solo y lo que logra con ayuda; el andamiaje es esa ayuda temporal que se retira gradualmente.",r:"Elaboración propia. Base teórica: Vygotsky; Wood, Bruner y Ross (andamiaje)."},
+{a:"caso",s:"Antes de presentar el concepto de ecosistema, el docente pide a sus estudiantes que describan qué seres vivos y elementos hay en la chacra de sus familias. Esto favorece principalmente:",o:["Un aprendizaje significativo, al relacionar lo nuevo con saberes previos.","Un aprendizaje memorístico.","El control del tiempo de la sesión."],c:0,e:"Según Ausubel, el aprendizaje es significativo cuando la nueva información se relaciona de manera sustantiva con lo que el estudiante ya sabe.",r:"Elaboración propia. Base teórica: Ausubel."},
+{a:"caso",s:"¿Qué característica es propia del aprendizaje cooperativo?",o:["Un estudiante hace el trabajo y los demás firman.","Cada integrante tiene un rol y el logro del equipo depende del aporte de todos.","Los equipos compiten y solo se califica al ganador."],c:1,e:"El aprendizaje cooperativo se basa en la interdependencia positiva y la responsabilidad individual.",r:"Elaboración propia. Base teórica: Johnson y Johnson."},
+{a:"caso",s:"Para la competencia 'Escribe diversos tipos de textos en su lengua materna', ¿cuál es la evidencia de aprendizaje más pertinente?",o:["Un texto producido por el estudiante con sus borradores.","La lista de asistencia a las sesiones.","Una prueba de definiciones de clases de palabras."],c:0,e:"Una evidencia muestra el desempeño en una situación real; para escritura, la mejor evidencia es lo que el estudiante escribe (y cómo lo revisa).",r:"Base: CNEB, área de Comunicación; evaluación formativa."},
+{a:"caso",s:"Un docente se entera de que un estudiante es víctima de burlas e insultos reiterados de sus compañeros. ¿Qué debe hacer?",o:["Esperar a que el estudiante o su familia presenten una queja formal.","Atender el caso según los protocolos, informar a la dirección y registrarlo en el SíseVe.","Resolverlo solo en el aula, sin informar a nadie para no exponer al estudiante."],c:1,e:"Los Lineamientos de convivencia escolar establecen protocolos de atención y el registro de los casos de violencia escolar en el SíseVe.",r:"Base: DS 004-2018-MINEDU, Lineamientos para la Gestión de la Convivencia Escolar."},
+{a:"caso",s:"Antes de leer un cuento, la docente muestra el título y la ilustración de la portada y pregunta: '¿De qué creen que tratará?'. ¿Qué busca?",o:["Que los estudiantes formulen hipótesis o predicciones sobre el texto.","Evaluar la ortografía.","Que memoricen el título."],c:0,e:"Antes de la lectura se activan saberes previos y se anticipa el contenido a partir de indicios como título e imágenes.",r:"Base: CNEB, competencia 'Lee diversos tipos de textos escritos'."},
+{a:"caso",s:"Una docente quiere involucrar a las familias en el aprendizaje de lectura de sus hijos. ¿Qué acción es más pertinente?",o:["Enviar más tareas para la casa sin explicación.","Organizar un encuentro para mostrar cómo pueden leer con sus hijos en casa, incluso en su lengua materna.","Pedirles que revisen y corrijan todas las tareas."],c:1,e:"Corresponde al dominio de participación en la gestión de la escuela articulada a la comunidad: comunicar y orientar a las familias para que apoyen los aprendizajes.",r:"Base: Marco de Buen Desempeño Docente, dominio 3 (RM 0547-2012-ED)."},
+{a:"caso",s:"Un profesor de Ciencia y Tecnología plantea: 'El agua del río de nuestra comunidad ha cambiado de color. ¿Qué podría estar pasando y cómo podemos averiguarlo?'. ¿Qué cualidad tiene esta situación?",o:["Es significativa y retadora porque parte del contexto y exige indagar.","Es irrelevante porque no está en el libro.","Solo sirve para estudiantes de zonas rurales."],c:0,e:"Una situación significativa parte de un problema real del contexto, despierta interés y moviliza competencias como 'Indaga mediante métodos científicos'.",r:"Base: CNEB, orientaciones pedagógicas (situaciones significativas)."},
+// CNEB
+{a:"cneb",s:"¿Cuál NO es un enfoque transversal del Currículo Nacional?",o:["Enfoque ambiental","Enfoque de orientación al bien común","Enfoque conductista"],c:2,e:"Los enfoques transversales del CNEB son: de derechos, inclusivo o de atención a la diversidad, intercultural, igualdad de género, ambiental, orientación al bien común y búsqueda de la excelencia.",r:"Base: CNEB (RM 281-2016-MINEDU)."},
+{a:"cneb",s:"¿Cuáles son las competencias transversales del CNEB?",o:["'Se desenvuelve en entornos virtuales generados por las TIC' y 'Gestiona su aprendizaje de manera autónoma'.","'Lee diversos tipos de textos' y 'Resuelve problemas de cantidad'.","'Construye su identidad' y 'Convive y participa democráticamente'."],c:0,e:"Las otras alternativas son competencias de áreas (Comunicación, Matemática, Personal Social).",r:"Base: CNEB (RM 281-2016-MINEDU)."},
+{a:"cneb",s:"Según el CNEB, la competencia es:",o:["La acumulación de conocimientos de un área.","La facultad de combinar un conjunto de capacidades para lograr un propósito en una situación determinada, de manera pertinente y con sentido ético.","Una conducta observable que se mide con una prueba objetiva."],c:1,e:"Es la definición del CNEB: la competencia moviliza capacidades (conocimientos, habilidades, actitudes) en situaciones concretas.",r:"Base: CNEB (RM 281-2016-MINEDU), definiciones clave."},
+{a:"cneb",s:"Los estándares de aprendizaje son:",o:["Descripciones del desarrollo de la competencia en niveles de creciente complejidad, desde el inicio hasta el fin de la Educación Básica.","Las notas mínimas para aprobar cada grado.","La lista de contenidos que el docente debe dictar."],c:0,e:"Sirven como referente para evaluar y para saber qué tan cerca o lejos está el estudiante de lo esperado al final de cada ciclo.",r:"Base: CNEB (RM 281-2016-MINEDU)."},
+{a:"cneb",s:"En la escala de calificación de la Educación Básica, la letra B significa:",o:["Logro esperado","En proceso","En inicio"],c:1,e:"AD: logro destacado; A: logro esperado; B: en proceso; C: en inicio.",r:"Base: CNEB; RVM 094-2020-MINEDU."},
+{a:"cneb",s:"Las capacidades, según el CNEB, son:",o:["Los recursos (conocimientos, habilidades y actitudes) que los estudiantes movilizan para actuar de manera competente.","Los niveles de la escala de calificación.","Los temas de cada unidad didáctica."],c:0,e:"Una competencia se desarrolla combinando capacidades; las capacidades son 'operaciones menores' respecto de la competencia.",r:"Base: CNEB (RM 281-2016-MINEDU)."},
+{a:"cneb",s:"Los desempeños son:",o:["Descripciones específicas de lo que hacen los estudiantes respecto de los niveles de desarrollo de las competencias.","Los acuerdos de convivencia del aula.","Las metas anuales de la institución educativa."],c:0,e:"Ilustran actuaciones observables por grado o edad; no son exhaustivos.",r:"Base: CNEB (RM 281-2016-MINEDU)."},
+{a:"cneb",s:"El perfil de egreso de la Educación Básica es:",o:["La visión común e integral de los aprendizajes que deben lograr los estudiantes al término de la Educación Básica.","El certificado de estudios de quinto de secundaria.","La evaluación censal de estudiantes."],c:0,e:"El perfil de egreso orienta todo el currículo y se compone de un conjunto de aprendizajes esperados al terminar la Educación Básica.",r:"Base: CNEB (RM 281-2016-MINEDU)."},
+{a:"cneb",s:"¿Qué acción evidencia el enfoque de igualdad de género?",o:["Encargar a las niñas la limpieza y a los niños cargar las carpetas.","Distribuir responsabilidades y liderazgos del aula sin distinguir por sexo.","Formar equipos separando niñas y niños en todas las actividades."],c:1,e:"El enfoque busca que niñas y niños tengan las mismas oportunidades, sin estereotipos de género en roles ni tareas.",r:"Base: CNEB, enfoque de igualdad de género."},
+{a:"cneb",s:"Los estudiantes organizan una campaña para reducir el uso de plásticos y cuidar el agua en su escuela. ¿Qué enfoque transversal se evidencia más?",o:["Enfoque ambiental","Enfoque de búsqueda de la excelencia","Enfoque intercultural"],c:0,e:"El enfoque ambiental promueve la conciencia y acción frente a los problemas ambientales y el uso sostenible de los recursos.",r:"Base: CNEB, enfoque ambiental."},
+{a:"cneb",s:"Un estudiante se propone mejorar su comprensión lectora, se pone metas y revisa sus avances cada semana. ¿Qué enfoque transversal se relaciona más?",o:["Búsqueda de la excelencia","Enfoque de derechos","Orientación al bien común"],c:0,e:"La búsqueda de la excelencia implica flexibilidad, apertura y superación personal para alcanzar metas propias.",r:"Base: CNEB, enfoque de búsqueda de la excelencia."},
+// Normativa
+{a:"norma",s:"¿Cuántos dominios tiene el Marco de Buen Desempeño Docente?",o:["Tres","Cuatro","Seis"],c:1,e:"Tiene 4 dominios, 9 competencias y 40 desempeños.",r:"Base: Marco de Buen Desempeño Docente (RM 0547-2012-ED)."},
+{a:"norma",s:"¿Cuál de los siguientes es un dominio del Marco de Buen Desempeño Docente?",o:["Gestión administrativa y financiera de la escuela","Preparación para el aprendizaje de los estudiantes","Supervisión de la infraestructura educativa"],c:1,e:"Los 4 dominios son: preparación para el aprendizaje de los estudiantes; enseñanza para el aprendizaje de los estudiantes; participación en la gestión de la escuela articulada a la comunidad; desarrollo de la profesionalidad y la identidad docente.",r:"Base: Marco de Buen Desempeño Docente (RM 0547-2012-ED)."},
+{a:"norma",s:"¿Qué ley regula la Carrera Pública Magisterial?",o:["Ley 28044","Ley 29944","Ley 30512"],c:1,e:"La Ley 29944 es la Ley de Reforma Magisterial. La 28044 es la Ley General de Educación y la 30512 regula institutos y escuelas de educación superior.",r:"Base: Ley 29944, Ley de Reforma Magisterial."},
+{a:"norma",s:"¿En cuántas escalas magisteriales se estructura la Carrera Pública Magisterial?",o:["Cinco","Seis","Ocho"],c:2,e:"La Ley de Reforma Magisterial establece ocho escalas; el ingreso es por la primera escala.",r:"Base: Ley 29944, Ley de Reforma Magisterial."},
+{a:"norma",s:"Según la Ley General de Educación, la Educación Básica comprende las modalidades:",o:["Educación Básica Regular, Educación Básica Alternativa y Educación Básica Especial.","Inicial, Primaria y Secundaria.","Pública, privada y por convenio."],c:0,e:"Inicial, primaria y secundaria son los niveles de la EBR, no las modalidades de la Educación Básica.",r:"Base: Ley 28044, Ley General de Educación."},
+{a:"norma",s:"¿Cuál es el sistema del MINEDU para reportar casos de violencia escolar?",o:["SIAGIE","SíseVe","PerúEduca"],c:1,e:"SíseVe es el sistema especializado en reporte de casos de violencia escolar. SIAGIE es el sistema de gestión de matrícula y notas.",r:"Base: DS 004-2018-MINEDU, Lineamientos para la Gestión de la Convivencia Escolar."},
+{a:"norma",s:"¿Cuál de estos es uno de los desempeños evaluados con las Rúbricas de observación de aula?",o:["Propicia un ambiente de respeto y proximidad.","Elabora el Proyecto Educativo Institucional.","Administra los recursos de la APAFA."],c:0,e:"Las rúbricas observan: involucra activamente a los estudiantes; promueve el razonamiento, la creatividad y/o el pensamiento crítico; evalúa el progreso para retroalimentar; propicia un ambiente de respeto y proximidad; regula positivamente el comportamiento.",r:"Base: Rúbricas de observación de aula, Evaluación del Desempeño Docente (MINEDU)."},
+{a:"norma",s:"La Educación Básica Regular se organiza en los niveles:",o:["Inicial, Primaria y Secundaria.","Ciclo básico y ciclo avanzado.","Básica, técnica y superior."],c:0,e:"La EBR comprende los niveles de Inicial, Primaria y Secundaria, organizados en siete ciclos.",r:"Base: Ley 28044, Ley General de Educación; CNEB."}
+].map((q,i)=>({...q,id:"q"+i}));
+
+const LV=["Escala I","Escala II","Escala III","Escala IV","Escala V","Escala VI","Escala VII","Escala VIII"];
+const STEP=150;
+const KEY="escalafon_v1";
+let st={xp:0,best:0,wrong:[],seen:{},ok:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)st={...st,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const show=v=>{for(const s of["home","game","result"])$(s).classList.toggle("hide",s!==v);window.scrollTo(0,0)};
+
+function drawStairs(){
+  const lv=Math.min(7,Math.floor(st.xp/STEP));
+  const W=720,H=260,n=8,sw=W/n-6;let g="";
+  for(let i=0;i<n;i++){
+    const x=6+i*(W/n),h=40+i*26,y=H-h;
+    const on=i<=lv;
+    g+=`<rect x="${x}" y="${y}" width="${sw}" height="${h}" rx="8" fill="${on?"#ffc93c":"rgba(255,255,255,.18)"}"/>`+
+       `<rect x="${x}" y="${y}" width="${sw}" height="8" rx="4" fill="${on?"#fff2c4":"rgba(255,255,255,.28)"}"/>`+
+       `<text x="${x+sw/2}" y="${H-12}" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="20" fill="${on?"#7a1010":"rgba(255,255,255,.75)"}">${["I","II","III","IV","V","VI","VII","VIII"][i]}</text>`;
+  }
+  const x=6+lv*(W/n)+sw/2,y=H-(40+lv*26);
+  g+=`<g transform="translate(${x},${y})"><ellipse cx="0" cy="0" rx="18" ry="4" fill="rgba(0,0,0,.2)"/>`+
+     `<rect x="-11" y="-44" width="22" height="40" rx="10" fill="#fff"/><rect x="-11" y="-30" width="22" height="6" fill="#d91023"/>`+
+     `<circle cx="0" cy="-56" r="13" fill="#8a5a3c"/><path d="M-13 -58q13-18 26 0q-4-14-13-14t-13 14z" fill="#2b1a12"/>`+
+     `<rect x="12" y="-42" width="14" height="18" rx="2" fill="#ffc93c" transform="rotate(12 12 -42)"/></g>`;
+  $("stairs").innerHTML=g;
+  $("lvlName").textContent=LV[lv];
+  const into=st.xp-lv*STEP;
+  $("lvlNext").textContent=lv<7?`${STEP-into} XP para ${LV[lv+1]}`:"¡Escala máxima!";
+  $("lvlBar").style.width=(lv<7?Math.min(100,into/STEP*100):100)+"%";
+  $("sXp").textContent=st.xp+" XP";$("sStreak").textContent="Mejor racha "+st.best;
+  const w=st.wrong.length;$("repTxt").textContent=w?`Tienes ${w} pregunta${w>1?"s":""} por repasar.`:"Sin errores pendientes. Las que falles aparecerán aquí.";
+  $("mRep").disabled=!w;
+}
+$("topics").innerHTML=Object.entries(T).map(([k,v])=>`<button class="chip" data-topic="${k}">${v} · ${Q.filter(q=>q.a===k).length}</button>`).join("");
+
+let G=null,tick=null;
+function start(mode,topic){
+  let qs,time,lives=null,total=null;
+  if(mode==="reto"){qs=shuf(Q).slice(0,10);time=60;lives=3}
+  else if(mode==="sim"){qs=shuf([...shuf(Q.filter(q=>HG.includes(q.a))).slice(0,5),...shuf(Q.filter(q=>!HG.includes(q.a))).slice(0,10)]);total=45*60}
+  else if(mode==="rep"){qs=shuf(Q.filter(q=>st.wrong.includes(q.id)));time=null}
+  else {qs=shuf(Q.filter(q=>q.a===topic)).slice(0,10);time=90}
+  if(!qs.length)return;
+  G={mode,qs,i:0,score:0,pts:0,max:qs.reduce((s,q)=>s+(HG.includes(q.a)?2:3),0),streak:0,lives,time,total,left:total,ans:[],xp:0};
+  show("game");ask();
+  if(total){clearInterval(tick);tick=setInterval(()=>{G.left--;hud();if(G.left<=0){clearInterval(tick);finish()}},1000)}
+}
+function hud(){
+  $("hProg").textContent=`${G.i+1}/${G.qs.length}`;
+  $("hLives").textContent=G.lives!==null?"Vidas "+"♥".repeat(G.lives)+"♡".repeat(3-G.lives):`Racha ${G.streak}`;
+  $("hScore").textContent=G.mode==="sim"?`${G.pts} pts`:`${G.score} aciertos`;
+  if(G.total){const m=Math.floor(G.left/60),s=G.left%60;$("hTime").textContent=`${m}:${String(s).padStart(2,"0")}`;$("tBar").style.width=(G.left/G.total*100)+"%"}
+  else if(G.time){$("hTime").textContent=G.qleft+" s";$("tBar").style.width=(G.qleft/G.time*100)+"%"}
+  else{$("hTime").textContent="Sin tiempo";$("tBar").style.width="100%"}
+}
+function ask(){
+  const q=G.qs[G.i];G.done=false;$("next").classList.add("hide");
+  const order=shuf([0,1,2]);G.order=order;
+  $("qCard").innerHTML=`<span class="tag">${esc(T[q.a])} · ${HG.includes(q.a)?"Habilidades generales":"Conocimientos"}</span>`+
+    (q.p?`<div class="pass">${esc(q.p)}</div>`:"")+`<div class="stem">${esc(q.s)}</div>`+
+    `<div class="opts">${order.map((oi,k)=>`<button class="opt" data-k="${oi}"><span class="k">${"ABC"[k]}</span><span>${esc(q.o[oi])}</span></button>`).join("")}</div><div id="fbBox"></div>`;
+  $("qCard").classList.remove("pop");void $("qCard").offsetWidth;$("qCard").classList.add("pop");
+  if(G.time&&!G.total){G.qleft=G.time;clearInterval(tick);tick=setInterval(()=>{G.qleft--;hud();if(G.qleft<=0){clearInterval(tick);answer(-1)}},1000)}
+  hud();
+}
+function answer(k){
+  if(G.done)return;G.done=true;if(!G.total)clearInterval(tick);
+  const q=G.qs[G.i],ok=k===q.c,pts=HG.includes(q.a)?2:3;
+  st.seen[q.id]=(st.seen[q.id]||0)+1;
+  if(ok){G.score++;G.pts+=pts;G.streak++;st.ok[q.id]=(st.ok[q.id]||0)+1;const gain=10+Math.min(G.streak-1,5)*2;G.xp+=gain;st.xp+=gain;st.wrong=st.wrong.filter(x=>x!==q.id);if(G.streak>st.best)st.best=G.streak}
+  else{G.streak=0;if(G.lives!==null)G.lives--;if(!st.wrong.includes(q.id))st.wrong.push(q.id)}
+  G.ans.push({q,ok});save();
+  for(const b of document.querySelectorAll(".opt")){b.disabled=true;const v=+b.dataset.k;if(v===q.c)b.classList.add("ok");else if(v===k)b.classList.add("bad")}
+  $("fbBox").innerHTML=`<div class="fb ${ok?"":"no"}"><b>${ok?"¡Correcto!":k===-1?"Se acabó el tiempo.":"No es correcta."} La respuesta es ${"ABC"[G.order.indexOf(q.c)]}.</b>${esc(q.e)}<small>${esc(q.r)}</small></div>`;
+  hud();
+  const last=G.i>=G.qs.length-1||(G.lives===0);
+  $("next").textContent=last?"Ver resultado":"Siguiente";$("next").classList.remove("hide");$("next").focus();
+}
+function finish(){
+  clearInterval(tick);save();show("result");
+  const n=G.ans.length,by={};
+  for(const a of G.ans){by[a.q.a]=by[a.q.a]||[0,0];by[a.q.a][1]++;if(a.ok)by[a.q.a][0]++}
+  const sim=G.mode==="sim",scaled=sim?Math.round(G.pts/G.max*200):0;
+  const head=sim?`<div class="big">${scaled}</div><p>puntos sobre 200 (equivalente). ${scaled>=140?"Superas el mínimo de 140.":"Te faltan "+(140-scaled)+" para el mínimo de 140."}</p>`
+    :`<div class="big">${G.score}/${n}</div><p>${G.lives===0?"Te quedaste sin vidas. ":""}Ganaste ${G.xp} XP.</p>`;
+  $("resBox").innerHTML=`<h2 style="margin-top:0">${sim?"Resultado del simulacro":G.mode==="rep"?"Repaso terminado":"Reto terminado"}</h2>${head}`+
+    `<div class="brk">${Object.entries(by).map(([k,[o,t]])=>`<div><span>${esc(T[k])}</span><b>${o}/${t}</b><div class="bar"><i style="width:${o/t*100}%"></i></div></div>`).join("")}</div>`+
+    (sim?`<p class="note">Escala referencial: el simulacro tiene 15 preguntas, la prueba real 75. Úsalo para medir avance, no como predicción.</p>`:"")+
+    `<div class="row" style="justify-content:center"><button class="btn alt" id="home2">Inicio</button>${st.wrong.length?`<button class="btn alt" id="rep2">Repasar errores (${st.wrong.length})</button>`:""}<button class="btn" id="again">Jugar otra vez</button></div>`;
+  const m=G.mode,t=G.qs[0]&&G.qs[0].a;
+  $("home2").onclick=()=>{drawStairs();show("home")};
+  $("again").onclick=()=>start(m==="rep"?"reto":m,t);
+  if($("rep2"))$("rep2").onclick=()=>start("rep");
+}
+document.addEventListener("click",e=>{
+  const o=e.target.closest(".opt");if(o&&!o.disabled)return answer(+o.dataset.k);
+  const m=e.target.closest("[data-mode]");if(m&&!m.disabled)return start(m.dataset.mode);
+  const t=e.target.closest("[data-topic]");if(t)return start("tema",t.dataset.topic);
+});
+document.addEventListener("keydown",e=>{
+  if($("game").classList.contains("hide"))return;
+  const i="abc".indexOf(e.key.toLowerCase());
+  if(i>=0&&!G.done){const b=document.querySelectorAll(".opt")[i];if(b)answer(+b.dataset.k)}
+});
+$("next").onclick=()=>{if(G.i>=G.qs.length-1||G.lives===0)return finish();G.i++;ask()};
+$("quit").onclick=()=>{clearInterval(tick);drawStairs();show("home")};
+$("reset").onclick=()=>$("resetQ").classList.remove("hide");
+$("resetYes").onclick=()=>{st={xp:0,best:0,wrong:[],seen:{},ok:{}};save();$("resetQ").classList.add("hide");drawStairs()};
+drawStairs();
+}
+</script>
+</body>
+</html>
