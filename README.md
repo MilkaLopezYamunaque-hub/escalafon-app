@@ -8,4 +8,6 @@ Las preguntas son de elaboración propia, basadas en documentos oficiales del MI
 Cada cambio en `main` compila el APK con GitHub Actions y lo publica en **Releases** como `Escalafon.apk`.
 
 ## Firma
-`keystore/escalafon.jks` firma todas las versiones con la misma clave, para que cada APK nuevo se instale encima del anterior sin perder el progreso. Es una clave solo para uso personal; si algún día se publica en Play Store, hay que crear una clave nueva y guardarla como secreto.
+El APK se firma con `keystore/escalafon-v2.p12`. El archivo está protegido con una contraseña larga que **no** está en el repositorio: vive en el secreto de GitHub Actions `KEYSTORE_PASSWORD`. Sin ese secreto la compilación se detiene con un aviso. Todas las versiones usan la misma clave, así que cada APK nuevo se instala encima del anterior.
+
+La clave anterior (`keystore/escalafon.jks`, en el historial) ya no se usa.

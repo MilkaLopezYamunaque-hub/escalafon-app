@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Escalafón: práctica de nombramiento docente</title>
-<meta name="claude:search" content="Juego de preguntas para practicar la Prueba Nacional del concurso de nombramiento docente del Perú. Se responden preguntas de tres alternativas con temporizador, puntaje, racha y vidas, y se repasan los errores con explicación. Tiene modos reto rápido, simulacro cronometrado, práctica por tema y repaso. Parecido a un quiz o simulacro de examen.">
+<meta name="claude:search" content="Juego de preguntas para practicar la Prueba Nacional del concurso de nombramiento docente del Perú. Se responden preguntas de tres alternativas con temporizador, puntaje, racha y vidas, y se repasan los errores con explicación. Tiene modos reto rápido, simulacro cronometrado, práctica por tema y repaso, y preguntas de la especialidad de Inglés para secundaria. Parecido a un quiz o simulacro de examen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -39,6 +39,7 @@ h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;text-wrap:bala
 .topics{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .chip{all:unset;cursor:pointer;border:2px solid var(--line);border-radius:99px;padding:8px 14px;font-weight:700;font-size:15px;min-height:28px;background:var(--card)}
 .chip:focus-visible,.chip:hover{border-color:var(--red)}
+.chip.on{background:var(--red);border-color:var(--red);color:#fff}
 h2{font-size:26px;margin:28px 0 6px}
 .note{color:var(--mut);font-size:14px}
 .note a{color:var(--red2)}
@@ -97,6 +98,10 @@ h2{font-size:26px;margin:28px 0 6px}
     <button class="mode" data-mode="rep" id="mRep"><b>Repaso de errores</b><span id="repTxt">Aquí vuelven las preguntas que fallaste hasta que las aciertes.</span></button>
   </div>
 
+  <h2>Mi especialidad</h2>
+  <div class="topics" id="spec"><button class="chip" data-spec="gen">General</button><button class="chip" data-spec="ing">Inglés · secundaria</button></div>
+  <p class="note">Con una especialidad elegida, el simulacro y el reto incluyen más preguntas de esa área.</p>
+
   <h2>Practicar por tema</h2>
   <div class="topics" id="topics"></div>
 
@@ -118,7 +123,7 @@ h2{font-size:26px;margin:28px 0 6px}
 
 <script>
 {
-const T={cl:"Comprensión lectora",rl:"Razonamiento lógico",caso:"Casos pedagógicos",cneb:"Currículo Nacional (CNEB)",norma:"Normativa y Marco de Buen Desempeño"};
+const T={cl:"Comprensión lectora",rl:"Razonamiento lógico",caso:"Casos pedagógicos",cneb:"Currículo Nacional (CNEB)",norma:"Normativa y Marco de Buen Desempeño",ing:"Inglés (secundaria)"};
 const HG=["cl","rl"];
 const P1=`En muchas aulas la evaluación todavía se asocia con la nota que aparece al final del bimestre. Sin embargo, cuando la docente revisa a mitad del proceso lo que sus estudiantes ya logran y lo que aún les cuesta, la evaluación se convierte en una herramienta para aprender. Un comentario oportuno sobre un borrador vale más que una calificación entregada cuando ya no hay tiempo para mejorar. Esto no significa eliminar la calificación, sino ubicarla al final de un recorrido en el que el estudiante tuvo oportunidades reales de avanzar.`;
 const P2=`En varias comunidades altoandinas se recuperó una práctica antigua: las qochas, pequeñas lagunas construidas en las partes altas para retener el agua de lluvia. El agua almacenada se filtra lentamente en el suelo y alimenta manantiales que, meses después, abastecen a las chacras de las zonas bajas. Por eso los comuneros dicen que "siembran agua": lo que hacen arriba en época de lluvias se cosecha abajo en época seca. La práctica no reemplaza a la infraestructura moderna, pero muestra que el conocimiento local puede responder a problemas actuales como la escasez hídrica.`;
@@ -188,13 +193,45 @@ const Q=[
 {a:"norma",s:"Según la Ley General de Educación, la Educación Básica comprende las modalidades:",o:["Educación Básica Regular, Educación Básica Alternativa y Educación Básica Especial.","Inicial, Primaria y Secundaria.","Pública, privada y por convenio."],c:0,e:"Inicial, primaria y secundaria son los niveles de la EBR, no las modalidades de la Educación Básica.",r:"Base: Ley 28044, Ley General de Educación."},
 {a:"norma",s:"¿Cuál es el sistema del MINEDU para reportar casos de violencia escolar?",o:["SIAGIE","SíseVe","PerúEduca"],c:1,e:"SíseVe es el sistema especializado en reporte de casos de violencia escolar. SIAGIE es el sistema de gestión de matrícula y notas.",r:"Base: DS 004-2018-MINEDU, Lineamientos para la Gestión de la Convivencia Escolar."},
 {a:"norma",s:"¿Cuál de estos es uno de los desempeños evaluados con las Rúbricas de observación de aula?",o:["Propicia un ambiente de respeto y proximidad.","Elabora el Proyecto Educativo Institucional.","Administra los recursos de la APAFA."],c:0,e:"Las rúbricas observan: involucra activamente a los estudiantes; promueve el razonamiento, la creatividad y/o el pensamiento crítico; evalúa el progreso para retroalimentar; propicia un ambiente de respeto y proximidad; regula positivamente el comportamiento.",r:"Base: Rúbricas de observación de aula, Evaluación del Desempeño Docente (MINEDU)."},
-{a:"norma",s:"La Educación Básica Regular se organiza en los niveles:",o:["Inicial, Primaria y Secundaria.","Ciclo básico y ciclo avanzado.","Básica, técnica y superior."],c:0,e:"La EBR comprende los niveles de Inicial, Primaria y Secundaria, organizados en siete ciclos.",r:"Base: Ley 28044, Ley General de Educación; CNEB."}
+{a:"norma",s:"La Educación Básica Regular se organiza en los niveles:",o:["Inicial, Primaria y Secundaria.","Ciclo básico y ciclo avanzado.","Básica, técnica y superior."],c:0,e:"La EBR comprende los niveles de Inicial, Primaria y Secundaria, organizados en siete ciclos.",r:"Base: Ley 28044, Ley General de Educación; CNEB."},
+// Inglés (secundaria)
+{a:"ing",s:"¿Cuál de las siguientes es una competencia del área de Inglés como lengua extranjera en el CNEB?",o:["Traduce textos del inglés al castellano.","Se comunica oralmente en inglés como lengua extranjera.","Domina las reglas gramaticales del inglés."],c:1,e:"Las tres competencias del área son: se comunica oralmente; lee diversos tipos de textos escritos; y escribe diversos tipos de textos, todas en inglés como lengua extranjera.",r:"Base: CNEB (RM 281-2016-MINEDU), área de Inglés como lengua extranjera."},
+{a:"ing",s:"¿En qué enfoque se sustenta el área de Inglés como lengua extranjera en el CNEB?",o:["Enfoque comunicativo","Método gramática-traducción","Método audiolingual"],c:0,e:"El CNEB orienta el área desde el enfoque comunicativo: usar el idioma en situaciones reales y con propósitos concretos, no solo memorizar reglas o repetir patrones.",r:"Base: CNEB y Programa curricular de Educación Secundaria (MINEDU), área de Inglés."},
+{a:"ing",s:"What is the main feature of Task-Based Language Teaching (TBLT)?",o:["Students repeat model sentences until they are automatic.","Students complete a meaningful task where the focus is first on meaning, and language form is addressed afterwards.","The teacher explains a grammar rule and students translate sentences."],c:1,e:"In TBLT the task (e.g., planning a trip, solving a problem) drives the lesson; attention to form usually comes after the task.",r:"Elaboración propia. Base teórica: Willis (1996), Ellis (2003)."},
+{a:"ing",s:"What is the correct order of the stages in a PPP lesson?",o:["Practice, Presentation, Production","Presentation, Practice, Production","Production, Presentation, Practice"],c:1,e:"PPP: the teacher presents the language, students practise it in controlled activities, then use it freely in production.",r:"Elaboración propia."},
+{a:"ing",s:"Student: 'She go to the market yesterday.' Teacher: 'Oh, she went to the market yesterday? What did she buy?' What type of corrective feedback is this?",o:["Recast","Elicitation","Metalinguistic feedback"],c:0,e:"A recast reformulates the student's utterance correctly without directly pointing out the error.",r:"Elaboración propia. Base teórica: Lyster y Ranta (1997)."},
+{a:"ing",s:"Student: 'She go to the market yesterday.' Teacher: 'Yesterday she…?' (pauses and waits). What type of corrective feedback is this?",o:["Recast","Elicitation","Explicit correction"],c:1,e:"In elicitation the teacher prompts the student to self-correct, for example by pausing so the student completes the sentence.",r:"Elaboración propia. Base teórica: Lyster y Ranta (1997)."},
+{a:"ing",s:"Student: 'She go to the market yesterday.' Teacher: 'Remember, we are talking about the past. What happens to the verb?' What type of feedback is this?",o:["Metalinguistic feedback","Recast","Repetition"],c:0,e:"Metalinguistic feedback gives comments or questions about the form without giving the correct answer.",r:"Elaboración propia. Base teórica: Lyster y Ranta (1997)."},
+{a:"ing",s:"Students read a bus timetable only to find the departure time to Arequipa. Which reading strategy are they using?",o:["Skimming","Scanning","Intensive reading"],c:1,e:"Scanning is reading quickly to locate specific information; skimming is reading quickly to get the general idea.",r:"Elaboración propia."},
+{a:"ing",s:"What is the main purpose of a pre-listening activity?",o:["To test students' grammar.","To activate prior knowledge and help students predict the content.","To give students the transcript to read."],c:1,e:"Pre-listening prepares students: it activates schemata, introduces key vocabulary and sets a purpose for listening.",r:"Elaboración propia."},
+{a:"ing",s:"Choose the correct option: 'If I ___ more time, I would travel around Peru.'",o:["have","had","will have"],c:1,e:"Second conditional (hypothetical present): If + past simple, would + base form.",r:"Elaboración propia."},
+{a:"ing",s:"Choose the correct option: 'She has lived in Cusco ___ 2019.'",o:["for","since","during"],c:1,e:"'Since' goes with a point in time (2019); 'for' goes with a period (for five years).",r:"Elaboración propia."},
+{a:"ing",s:"Choose the correct option: 'By the time we arrived, the class ___.'",o:["already started","had already started","has already started"],c:1,e:"The past perfect shows an action completed before another past action (we arrived).",r:"Elaboración propia."},
+{a:"ing",s:"Which is the correct passive form of 'They built this school in 1990'?",o:["This school is built in 1990.","This school was built in 1990.","This school has built in 1990."],c:1,e:"Past simple passive: was/were + past participle.",r:"Elaboración propia."},
+{a:"ing",s:"She said, 'I am tired.' Which is the correct reported speech?",o:["She said that she is tired yesterday.","She said that she was tired.","She said that I was tired."],c:1,e:"In reported speech the present usually backshifts to the past and the pronoun changes (I → she).",r:"Elaboración propia."},
+{a:"ing",s:"In which verb is the -ed ending pronounced /ɪd/?",o:["played","worked","wanted"],c:2,e:"-ed is pronounced /ɪd/ after /t/ or /d/ (wanted, needed); /t/ after voiceless sounds (worked); /d/ after voiced sounds (played).",r:"Elaboración propia."},
+{a:"ing",s:"A teacher uses the pairs 'ship / sheep' and 'live / leave'. What is the purpose of this activity?",o:["To practise discriminating between two vowel sounds (minimal pairs).","To teach spelling rules.","To practise the past tense."],c:0,e:"Minimal pairs differ in only one sound; here /ɪ/ vs /iː/, a common difficulty for Spanish speakers.",r:"Elaboración propia."},
+{a:"ing",s:"Choose the correct collocation: 'Students have to ___ their homework before Friday.'",o:["make","do","take"],c:1,e:"We say 'do homework'. 'Make' collocates with mistakes, decisions, plans.",r:"Elaboración propia."},
+{a:"ing",s:"Choose the correct option: 'This exercise is ___ than the last one.'",o:["more easy","easier","easiest"],c:1,e:"Two-syllable adjectives ending in -y form the comparative with -ier: easy → easier.",r:"Elaboración propia."},
+{a:"ing",s:"Choose the correct question tag: 'You're an English teacher, ___?'",o:["aren't you","don't you","isn't it"],c:0,e:"Positive sentence with 'are' → negative tag with the same auxiliary: aren't you?",r:"Elaboración propia."},
+{a:"ing",s:"Choose the correct option: 'I really enjoy ___ songs in English.'",o:["to listen","listening to","listen to"],c:1,e:"'Enjoy' is followed by a gerund (-ing), and 'listen' takes the preposition 'to'.",r:"Elaboración propia."},
+{a:"ing",s:"Choose the correct option: 'All the lights are off. They ___ be at home.'",o:["can't","mustn't","shouldn't"],c:0,e:"'Can't' expresses a logical deduction that something is impossible. 'Mustn't' expresses prohibition.",r:"Elaboración propia."},
+{a:"ing",s:"Los estudiantes de 3.º de secundaria se avergüenzan de hablar en inglés frente a toda la clase. ¿Qué estrategia es más pertinente para empezar?",o:["Llamarlos uno por uno al frente para que pierdan el miedo.","Organizar actividades en parejas (por ejemplo, un information gap) antes de compartir con todo el grupo.","Evitar las actividades orales hasta que dominen la gramática."],c:1,e:"Trabajar en parejas reduce la ansiedad y aumenta el tiempo de habla de cada estudiante; después se pasa al grupo completo.",r:"Elaboración propia. Base: CNEB, competencia 'Se comunica oralmente en inglés como lengua extranjera'."},
+{a:"ing",s:"What is an information-gap activity?",o:["A test where students fill in missing words from memory.","An activity where each student has information the partner lacks, so they must communicate to complete the task.","A dictation exercise."],c:1,e:"The gap creates a real need to communicate, which is central to communicative language teaching.",r:"Elaboración propia."},
+{a:"ing",s:"Antes de pedir a sus estudiantes que escriban un correo electrónico en inglés, ¿qué andamiaje es más útil?",o:["Darles un correo modelo para analizar su estructura y un organizador para planificar sus ideas.","Pedirles que lo escriban directamente y corregir todos los errores con rojo.","Dictarles un correo para que lo copien."],c:0,e:"Analizar un texto modelo y planificar con un organizador son andamiajes propios de un enfoque de géneros textuales; luego se escribe, revisa y reescribe.",r:"Base: CNEB, competencia 'Escribe diversos tipos de textos en inglés como lengua extranjera'."},
+{a:"ing",s:"Sobre el uso del castellano (o la lengua materna) en la clase de Inglés, ¿cuál es la práctica más adecuada?",o:["Prohibirlo totalmente aunque los estudiantes no entiendan la tarea.","Usarlo de forma puntual para aclarar o apoyar, maximizando la exposición al inglés.","Dictar la mayor parte de la clase en castellano."],c:1,e:"El enfoque comunicativo busca la máxima exposición y uso del inglés; el uso puntual de la lengua materna puede servir de apoyo sin reemplazar al idioma meta.",r:"Elaboración propia."},
+{a:"ing",s:"What is the main advantage of using authentic materials (real menus, brochures, songs) in class?",o:["They are always easier than textbook materials.","They expose students to real language used in context and increase motivation.","They avoid the need for planning."],c:1,e:"Authentic materials show language as it is really used; the teacher should adapt the task, not necessarily the text, to the students' level.",r:"Elaboración propia."},
+{a:"ing",s:"What does CLIL stand for and what does it involve?",o:["Content and Language Integrated Learning: learning subject content through the foreign language.","Communicative Language for International Learners: a textbook series.","Controlled Listening and Imitation of Language: a repetition drill."],c:0,e:"CLIL integrates content (e.g., science, history) and language learning in the same lesson.",r:"Elaboración propia. Base teórica: Coyle, Hood y Marsh (2010)."},
+{a:"ing",p:`Machu Picchu receives thousands of visitors every day. To protect the site, the government limits the number of tickets sold each day, and visitors must follow fixed routes with an official guide. Some tourists complain that they cannot stay as long as they want, but experts agree that without these rules the ancient stones would suffer serious damage.`,s:"What is the main reason for the rules at Machu Picchu?",o:["To make tourists pay more money.","To protect the archaeological site from damage.","To give more jobs to official guides."],c:1,e:"The text says the rules exist 'to protect the site' and that without them 'the ancient stones would suffer serious damage'.",r:"Elaboración propia."},
+{a:"ing",p:`Machu Picchu receives thousands of visitors every day. To protect the site, the government limits the number of tickets sold each day, and visitors must follow fixed routes with an official guide. Some tourists complain that they cannot stay as long as they want, but experts agree that without these rules the ancient stones would suffer serious damage.`,s:"In the text, the word 'fixed' in 'fixed routes' is closest in meaning to:",o:["repaired","set in advance","broken"],c:1,e:"In this context 'fixed' means established or predetermined, not 'repaired'.",r:"Elaboración propia."},
+{a:"ing",s:"Una docente comparte con sus estudiantes una rúbrica con criterios de fluidez, pronunciación y uso del vocabulario antes de una presentación oral. ¿Qué busca principalmente?",o:["Que sepan qué se espera y puedan autoevaluarse y mejorar antes de presentar.","Reducir el tiempo de corrección.","Cumplir con el formato de la UGEL."],c:0,e:"Compartir los criterios con anticipación es parte de la evaluación formativa: orienta el trabajo y permite la autorregulación.",r:"Base: CNEB, evaluación formativa; RVM 094-2020-MINEDU."}
+
 ].map((q,i)=>({...q,id:"q"+i}));
 
 const LV=["Escala I","Escala II","Escala III","Escala IV","Escala V","Escala VI","Escala VII","Escala VIII"];
 const STEP=150;
 const KEY="escalafon_v1";
-let st={xp:0,best:0,wrong:[],seen:{},ok:{}};
+let st={xp:0,best:0,wrong:[],seen:{},ok:{},spec:"gen"};
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)st={...st,...s}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const $=id=>document.getElementById(id);
@@ -225,14 +262,17 @@ function drawStairs(){
   $("sXp").textContent=st.xp+" XP";$("sStreak").textContent="Mejor racha "+st.best;
   const w=st.wrong.length;$("repTxt").textContent=w?`Tienes ${w} pregunta${w>1?"s":""} por repasar.`:"Sin errores pendientes. Las que falles aparecerán aquí.";
   $("mRep").disabled=!w;
+  for(const b of document.querySelectorAll("[data-spec]"))b.classList.toggle("on",b.dataset.spec===(st.spec||"gen"));
 }
 $("topics").innerHTML=Object.entries(T).map(([k,v])=>`<button class="chip" data-topic="${k}">${v} · ${Q.filter(q=>q.a===k).length}</button>`).join("");
 
 let G=null,tick=null;
 function start(mode,topic){
   let qs,time,lives=null,total=null;
-  if(mode==="reto"){qs=shuf(Q).slice(0,10);time=60;lives=3}
-  else if(mode==="sim"){qs=shuf([...shuf(Q.filter(q=>HG.includes(q.a))).slice(0,5),...shuf(Q.filter(q=>!HG.includes(q.a))).slice(0,10)]);total=45*60}
+  const sp=st.spec==="ing",pool=Q.filter(q=>sp||q.a!=="ing");
+  const kn=sp?[...shuf(Q.filter(q=>q.a==="ing")).slice(0,6),...shuf(Q.filter(q=>!HG.includes(q.a)&&q.a!=="ing")).slice(0,4)]:shuf(pool.filter(q=>!HG.includes(q.a))).slice(0,10);
+  if(mode==="reto"){qs=sp?shuf([...shuf(Q.filter(q=>q.a==="ing")).slice(0,4),...shuf(Q.filter(q=>q.a!=="ing")).slice(0,6)]):shuf(pool).slice(0,10);time=60;lives=3}
+  else if(mode==="sim"){qs=shuf([...shuf(Q.filter(q=>HG.includes(q.a))).slice(0,5),...kn]);total=45*60}
   else if(mode==="rep"){qs=shuf(Q.filter(q=>st.wrong.includes(q.id)));time=null}
   else {qs=shuf(Q.filter(q=>q.a===topic)).slice(0,10);time=90}
   if(!qs.length)return;
@@ -291,6 +331,7 @@ document.addEventListener("click",e=>{
   const o=e.target.closest(".opt");if(o&&!o.disabled)return answer(+o.dataset.k);
   const m=e.target.closest("[data-mode]");if(m&&!m.disabled)return start(m.dataset.mode);
   const t=e.target.closest("[data-topic]");if(t)return start("tema",t.dataset.topic);
+  const c=e.target.closest("[data-spec]");if(c){st.spec=c.dataset.spec;save();drawStairs()}
 });
 document.addEventListener("keydown",e=>{
   if($("game").classList.contains("hide"))return;
@@ -300,7 +341,7 @@ document.addEventListener("keydown",e=>{
 $("next").onclick=()=>{if(G.i>=G.qs.length-1||G.lives===0)return finish();G.i++;ask()};
 $("quit").onclick=()=>{clearInterval(tick);drawStairs();show("home")};
 $("reset").onclick=()=>$("resetQ").classList.remove("hide");
-$("resetYes").onclick=()=>{st={xp:0,best:0,wrong:[],seen:{},ok:{}};save();$("resetQ").classList.add("hide");drawStairs()};
+$("resetYes").onclick=()=>{st={xp:0,best:0,wrong:[],seen:{},ok:{},spec:st.spec};save();$("resetQ").classList.add("hide");drawStairs()};
 drawStairs();
 }
 </script>

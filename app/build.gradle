@@ -11,10 +11,10 @@ android {
     }
     signingConfigs {
         app {
-            storeFile rootProject.file('keystore/escalafon.jks')
-            storePassword 'escalafon123'
+            storeFile rootProject.file('keystore/escalafon-v2.p12')
+            storePassword System.getenv('KEYSTORE_PASSWORD')
             keyAlias 'escalafon'
-            keyPassword 'escalafon123'
+            keyPassword System.getenv('KEYSTORE_PASSWORD')
         }
     }
     buildTypes {
