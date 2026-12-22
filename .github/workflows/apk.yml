@@ -19,7 +19,7 @@ jobs:
         run: |
           if [ -z "$KEYSTORE_PASSWORD" ]; then echo "::error::Falta el secreto KEYSTORE_PASSWORD (Settings > Secrets and variables > Actions)"; exit 1; fi
           P=$(printf %s "$KEYSTORE_PASSWORD" | tr -d '[:space:]`"'"'"'')
-          if [ "$(printf %s "$P" | sha256sum | cut -c1-64)" != "856d8def77a5f073b5181004a973c681bbd6b54c23a40131b5ac64a3ea098c20" ]; then echo "::error::La contraseña guardada en KEYSTORE_PASSWORD no coincide con la de la clave (tiene ${#P} caracteres; deben ser 24). Vuelve a pegarla con Update secret."; exit 1; fi
+          if [ "$(printf %s "$P" | sha256sum | cut -c1-64)" != "96fcab28e8eb10cd4bbf73a0a8c350904b77f84d2791b88f0bfa568c15e78bc2" ]; then echo "::error::La contraseña guardada en KEYSTORE_PASSWORD no coincide con la de la clave (tiene ${#P} caracteres; deben ser 23: cuatro grupos de 5 letras minúsculas separados por guiones). Vuelve a pegarla con Update secret."; exit 1; fi
       - env: { KEYSTORE_PASSWORD: '${{ secrets.KEYSTORE_PASSWORD }}' }
         run: echo "sdk.dir=$ANDROID_HOME" > local.properties && gradle :app:assembleRelease --no-daemon --stacktrace
       - run: cp app/build/outputs/apk/release/app-release.apk Escalafon.apk

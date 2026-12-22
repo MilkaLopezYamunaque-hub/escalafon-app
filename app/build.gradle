@@ -13,7 +13,7 @@ android {
     }
     signingConfigs {
         app {
-            storeFile rootProject.file('keystore/escalafon-v2.p12')
+            storeFile rootProject.file('keystore/escalafon-v3.p12')
             storePassword ksPass
             keyAlias 'escalafon'
             keyPassword ksPass
