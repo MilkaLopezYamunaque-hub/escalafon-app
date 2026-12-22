@@ -1,0 +1,38 @@
+name: Compilar AAB para Google Play
+# Genera el archivo .aab para subir a mano a Play Console. No publica nada ni toca Releases.
+on:
+  push:
+    branches: [play-store]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.11.1' }
+      - name: Compilar
+        env:
+          KEYSTORE_PASSWORD: '${{ secrets.KEYSTORE_PASSWORD }}'
+        run: |
+          if [ -z "$KEYSTORE_PASSWORD" ]; then echo "::error::Falta el secreto KEYSTORE_PASSWORD"; exit 1; fi
+          # Play exige que cada archivo tenga un número mayor que el anterior.
+          export APP_VERSION_CODE=$((1000 + GITHUB_RUN_NUMBER)) APP_VERSION_NAME="2.0.$GITHUB_RUN_NUMBER"
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          gradle :app:lintRelease :app:bundleRelease :app:assembleRelease --no-daemon --stacktrace
+      - name: Revisar el resultado
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/aapt2" dump badging app/build/outputs/apk/release/app-release.apk | grep -E "^package|dkVersion|uses-permission" || true
+          jarsigner -verify app/build/outputs/bundle/release/app-release.aab | head -3
+          keytool -printcert -jarfile app/build/outputs/bundle/release/app-release.aab | grep -E "SHA256:|Public Key"
+          cp app/build/outputs/bundle/release/app-release.aab Escalafon-play.aab
+      - uses: actions/upload-artifact@v4
+        with: { name: Escalafon-play-aab, path: Escalafon-play.aab }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: lint, path: app/build/reports/lint-results-release.txt, if-no-files-found: ignore }

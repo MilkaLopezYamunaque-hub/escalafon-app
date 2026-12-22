@@ -3,13 +3,14 @@ def ksPass = (System.getenv('KEYSTORE_PASSWORD') ?: '').trim().replaceAll(/^[`'"
 
 android {
     namespace 'pe.escalafon.app'
-    compileSdk 34
+    compileSdk 36
     defaultConfig {
         applicationId 'pe.escalafon.app'
         minSdk 24
-        targetSdk 34
-        versionCode = Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
-        versionName = "1." + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
+        targetSdk 36
+        // Play usa su propia numeración (ver .github/workflows/play.yml)
+        versionCode = Integer.parseInt(System.getenv('APP_VERSION_CODE') ?: System.getenv('GITHUB_RUN_NUMBER') ?: '1')
+        versionName = System.getenv('APP_VERSION_NAME') ?: "1." + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
     }
     signingConfigs {
         app {
